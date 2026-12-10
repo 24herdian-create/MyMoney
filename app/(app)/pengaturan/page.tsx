@@ -7,6 +7,7 @@ import { downloadFile, getProfile, getTransactions, transactionsToCsv, updatePro
 import { notifyChange, useData } from "@/lib/hooks";
 import { createClient } from "@/lib/supabase/client";
 import { today } from "@/lib/format";
+import { APP_VERSION } from "@/lib/version";
 import { ErrorBox, Field, LoadingBlock, PageHeader } from "@/components/ui";
 import { logout, useTheme } from "@/components/AppShell";
 
@@ -97,6 +98,7 @@ export default function PengaturanPage() {
         </section>
 
         <button className="btn-danger" onClick={() => logout(router)}><LogOut size={16} /> Keluar</button>
+        <p className="text-center text-xs text-slate-400">MyMoney versi {APP_VERSION}</p>
       </div>
     </>
   );

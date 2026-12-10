@@ -101,7 +101,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={clsx("inline-flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800", className)}>
+    <div className={clsx("scroll-thin inline-flex max-w-full overflow-x-auto rounded-xl bg-slate-100 p-1 dark:bg-slate-800", className)}>
       {options.map((o) => (
         <button
           key={o.value}

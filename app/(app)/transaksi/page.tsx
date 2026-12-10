@@ -1,27 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Plus, Search } from "lucide-react";
 import { downloadFile, getAccounts, getCategories, getTransactions, transactionsToCsv } from "@/lib/api";
 import { useData, useDebounced } from "@/lib/hooks";
-import { getRange, type ViewMode } from "@/lib/periods";
+import { getRange, loadSavedRange, makeRange, rangeLabel, saveRange, type DateRange, type ViewMode } from "@/lib/periods";
 import { sumFlow } from "@/lib/stats";
 import { clsx, formatRp } from "@/lib/format";
 import type { TxType } from "@/lib/types";
 import { EmptyState, ErrorBox, LoadingBlock, PageHeader, Segmented } from "@/components/ui";
 import { TransactionList } from "@/components/TransactionList";
 import { useTxForm } from "@/components/TransactionForm";
+import { DateRangePicker } from "@/components/DateRangePicker";
 
 export default function TransaksiPage() {
   const { open } = useTxForm();
-  const [mode, setMode] = useState<ViewMode>("month");
+  const [mode, setMode] = useState<ViewMode | "custom">("month");
+  const [custom, setCustom] = useState<DateRange>(() => makeRange("30d"));
+  useEffect(() => setCustom(loadSavedRange("transaksi", makeRange("30d"))), []);
+  const changeCustom = (r: DateRange) => { setCustom(r); saveRange("transaksi", r); };
   const [offset, setOffset] = useState(0);
   const [type, setType] = useState<TxType | "">("");
   const [accountId, setAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [search, setSearch] = useState("");
 
-  const range = getRange(mode, offset);
+  const range = mode === "custom"
+    ? { start: custom.start, end: custom.end, label: rangeLabel(custom.start, custom.end) }
+    : getRange(mode, offset);
 
   const meta = useData(async () => {
     const [accounts, categories] = await Promise.all([getAccounts(true), getCategories()]);
@@ -69,8 +75,10 @@ export default function TransaksiPage() {
               { value: "week", label: "Mingguan" },
               { value: "month", label: "Bulanan" },
               { value: "year", label: "Tahunan" },
+              { value: "custom", label: "Kustom" },
             ]}
           />
+          {mode !== "custom" && (
           <div className="flex items-center gap-1">
             <button className="btn-ghost px-2" onClick={() => setOffset((o) => o - 1)} aria-label="Sebelumnya"><ChevronLeft size={18} /></button>
             <button className="min-w-[150px] text-center text-sm font-bold" onClick={() => setOffset(0)} title="Kembali ke periode ini">
@@ -78,7 +86,10 @@ export default function TransaksiPage() {
             </button>
             <button className="btn-ghost px-2" onClick={() => setOffset((o) => o + 1)} aria-label="Berikutnya"><ChevronRight size={18} /></button>
           </div>
+          )}
         </div>
+
+        {mode === "custom" && <DateRangePicker value={custom} onChange={changeCustom} />}
 
         {/* Ringkasan */}
         <div className="grid grid-cols-3 gap-2 text-center">

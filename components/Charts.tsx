@@ -19,7 +19,7 @@ export function IncomeExpenseChart({ data }: { data: { label: string; income: nu
     <ResponsiveContainer width="100%" height={240}>
       <BarChart data={data} barGap={4} margin={{ top: 8, right: 4, left: -12, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke="currentColor" strokeOpacity={0.08} />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} stroke="#94a3b8" />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} stroke="#94a3b8" interval="preserveStartEnd" minTickGap={12} />
         <YAxis tickFormatter={(v) => formatShort(Number(v))} tickLine={false} axisLine={false} fontSize={11} stroke="#94a3b8" />
         <Tooltip formatter={(v) => formatRp(Number(v))} contentStyle={tooltipStyle} cursor={{ fill: "rgba(148,163,184,.12)" }} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />

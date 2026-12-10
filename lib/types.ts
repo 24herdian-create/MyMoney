@@ -118,7 +118,7 @@ export const WIDGETS: { key: WidgetKey; label: string; desc: string }[] = [
   { key: "net_worth", label: "Total Aset", desc: "Total aset, kekayaan bersih, arus kas bulan ini" },
   { key: "accounts", label: "Saldo per Sumber Dana", desc: "Cash, rekening bank, e-wallet, dll." },
   { key: "budgets", label: "Anggaran", desc: "Budget per kategori & progresnya" },
-  { key: "chart", label: "Grafik Pemasukan & Pengeluaran", desc: "Tren 6 bulan & komposisi pengeluaran" },
+  { key: "chart", label: "Grafik Pemasukan & Pengeluaran", desc: "Tren & komposisi pengeluaran, rentang tanggal bisa dipilih" },
   { key: "goals", label: "Target Tabungan", desc: "Progres menuju target" },
   { key: "debts", label: "Hutang & Piutang", desc: "Sisa hutang/piutang & jatuh tempo terdekat" },
   { key: "recent", label: "10 Transaksi Terakhir", desc: "Detail transaksi terbaru" },

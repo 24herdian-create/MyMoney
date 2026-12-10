@@ -9,6 +9,8 @@ import type { Debt, DebtKind } from "@/lib/types";
 import {
   EmptyState, ErrorBox, Field, LoadingBlock, Modal, MoneyInput, PageHeader, Progress, Segmented, confirmDelete,
 } from "@/components/ui";
+import { DateRangePicker } from "@/components/DateRangePicker";
+import { makeRange, type DateRange } from "@/lib/periods";
 
 type Filter = "active" | "paid" | "all";
 
@@ -17,12 +19,22 @@ export default function HutangPage() {
   const [filter, setFilter] = useState<Filter>("active");
   const [creating, setCreating] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
+  // v2.1: filter berdasarkan tanggal pinjam atau tanggal jatuh tempo
+  const [dateField, setDateField] = useState<"none" | "start_date" | "due_date">("none");
+  const [range, setRange] = useState<DateRange>(() => makeRange("this_year"));
   const { data, loading, error } = useData(getDebts);
 
   const all = data ?? [];
   const ofKind = all.filter((d) => d.kind === kind);
   const left = (d: Debt) => Math.max(0, d.amount - debtPaid(d));
-  const list = ofKind.filter((d) => (filter === "all" ? true : filter === "paid" ? left(d) === 0 : left(d) > 0));
+  const inRange = (d: Debt) => {
+    if (dateField === "none") return true;
+    const v = dateField === "due_date" ? d.due_date : d.start_date;
+    return !!v && v >= range.start && v <= range.end;
+  };
+  const list = ofKind
+    .filter((d) => (filter === "all" ? true : filter === "paid" ? left(d) === 0 : left(d) > 0))
+    .filter(inRange);
   const totalPayable = all.filter((d) => d.kind === "payable").reduce((s, d) => s + left(d), 0);
   const totalReceivable = all.filter((d) => d.kind === "receivable").reduce((s, d) => s + left(d), 0);
   const detail = all.find((d) => d.id === detailId);
@@ -49,6 +61,18 @@ export default function HutangPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <Segmented value={kind} onChange={setKind} options={[{ value: "payable", label: "Hutang" }, { value: "receivable", label: "Piutang" }]} />
         <Segmented value={filter} onChange={setFilter} options={[{ value: "active", label: "Belum lunas" }, { value: "paid", label: "Lunas" }, { value: "all", label: "Semua" }]} />
+      </div>
+
+      <div className="card mb-4 flex flex-wrap items-end gap-3">
+        <label className="min-w-[180px] flex-1 sm:flex-none">
+          <span className="label">Filter tanggal</span>
+          <select className="input" value={dateField} onChange={(e) => setDateField(e.target.value as typeof dateField)}>
+            <option value="none">Semua tanggal</option>
+            <option value="start_date">Tanggal pinjam</option>
+            <option value="due_date">Tanggal jatuh tempo</option>
+          </select>
+        </label>
+        {dateField !== "none" && <DateRangePicker value={range} onChange={setRange} className="flex-1" />}
       </div>
 
       {error ? <ErrorBox message={error} /> : loading && !data ? <LoadingBlock /> : list.length === 0 ? (

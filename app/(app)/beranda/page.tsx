@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, ChevronRight, Eye, EyeOff, SlidersHorizontal, TrendingDown, TrendingUp } from "lucide-react";
 import { debtPaid, getAccounts, getDebts, getGoals, getProfile, getTransactions, updateProfile } from "@/lib/api";
 import { loadBudgetProgress } from "@/lib/budget";
 import { notifyChange, useData } from "@/lib/hooks";
-import { byCategory, monthlySeries, sumFlow, wealth } from "@/lib/stats";
-import { getRange } from "@/lib/periods";
-import { clsx, formatDate, formatRp, monthLabel, toDateStr, today } from "@/lib/format";
+import { GRANULARITY_LABEL, byCategory, rangeSeries, sumFlow, wealth } from "@/lib/stats";
+import { getRange, loadSavedRange, makeRange, rangeTitle, saveRange, type DateRange } from "@/lib/periods";
+import { clsx, formatDate, formatRp, monthLabel, today } from "@/lib/format";
 import { ACCOUNT_TYPES, DEFAULT_WIDGETS, WIDGETS, type DashboardWidgets, type WidgetKey } from "@/lib/types";
 import { EmptyState, ErrorBox, IconBadge, LoadingBlock, Modal, Money, Progress } from "@/components/ui";
 import { CategoryDonut, IncomeExpenseChart } from "@/components/Charts";
 import { TxRow } from "@/components/TransactionList";
+import { DateRangePicker } from "@/components/DateRangePicker";
 import { useTxForm } from "@/components/TransactionForm";
 
 export default function BerandaPage() {
@@ -21,14 +22,14 @@ export default function BerandaPage() {
   const { open } = useTxForm();
 
   const { data, loading, error } = useData(async () => {
-    const now = new Date();
-    const sixAgo = toDateStr(new Date(now.getFullYear(), now.getMonth() - 5, 1));
+    const month = getRange("month");
     const [profile, accounts, debts, goals, txs, recent, budgets] = await Promise.all([
       getProfile(),
       getAccounts(),
       getDebts(),
       getGoals(),
-      getTransactions({ start: sixAgo, end: today(), excludeDebt: true }),
+      // Hanya bulan berjalan, untuk kartu Pemasukan/Pengeluaran di atas. Grafik punya data sendiri.
+      getTransactions({ start: month.start, end: month.end, excludeDebt: true }),
       getTransactions({ limit: 10 }),
       loadBudgetProgress(),
     ]);
@@ -44,8 +45,7 @@ export default function BerandaPage() {
   const visible = widgets.order.filter((k) => !widgets.hidden.includes(k));
 
   const month = getRange("month");
-  const monthTx = txs.filter((t) => t.date >= month.start && t.date <= month.end);
-  const flow = sumFlow(monthTx);
+  const flow = sumFlow(txs);
   const w = wealth(accounts, debts);
   const greeting = (() => {
     const h = new Date().getHours();
@@ -143,33 +143,7 @@ export default function BerandaPage() {
     /* ---------- d) Grafik ---------- */
     chart: (
       <Section title="Pemasukan & Pengeluaran" href="/laporan" linkLabel="Laporan">
-        <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-          <div>
-            <p className="mb-2 text-xs font-semibold text-slate-500">6 bulan terakhir</p>
-            <IncomeExpenseChart data={monthlySeries(txs, 6)} />
-          </div>
-          <div>
-            <p className="mb-2 text-xs font-semibold text-slate-500">Pengeluaran {monthLabel(new Date())}</p>
-            {(() => {
-              const cats = byCategory(monthTx, "expense");
-              if (!cats.length) return <EmptyState icon="🧾" title="Belum ada pengeluaran bulan ini" />;
-              return (
-                <>
-                  <CategoryDonut data={cats} height={170} />
-                  <div className="mt-2 space-y-1.5">
-                    {cats.slice(0, 4).map((c) => (
-                      <div key={c.name} className="flex items-center gap-2 text-xs">
-                        <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
-                        <span className="flex-1 truncate">{c.icon} {c.name}</span>
-                        <span className="font-semibold tabular-nums">{hideAmounts ? "•••" : formatRp(c.value)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              );
-            })()}
-          </div>
-        </div>
+        <FlowChart hideAmounts={hideAmounts} />
       </Section>
     ),
 
@@ -360,5 +334,79 @@ function CustomizeModal({ initial, onClose }: { initial: DashboardWidgets; onClo
         })}
       </div>
     </Modal>
+  );
+}
+
+/**
+ * Grafik pemasukan & pengeluaran dengan rentang waktu yang bisa dipilih (v2.1).
+ * Pilihan rentang diingat di browser. Satuan grafik menyesuaikan:
+ * harian (≤ 62 hari), bulanan (≤ 24 bulan), tahunan (lebih dari itu).
+ */
+function FlowChart({ hideAmounts }: { hideAmounts: boolean }) {
+  const [range, setRange] = useState<DateRange>(() => makeRange("6m"));
+  useEffect(() => setRange(loadSavedRange("beranda", makeRange("6m"))), []);
+  const change = (r: DateRange) => { setRange(r); saveRange("beranda", r); };
+
+  const { data: txs, loading } = useData(
+    () => getTransactions({ start: range.start, end: range.end, excludeDebt: true }),
+    [range.start, range.end]
+  );
+
+  const list = txs ?? [];
+  const series = rangeSeries(list, range.start, range.end);
+  const flow = sumFlow(list);
+  const cats = byCategory(list, "expense");
+
+  return (
+    <div className="space-y-5">
+      <DateRangePicker value={range} onChange={change} />
+
+      <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-xl bg-slate-50 px-2 py-2.5 dark:bg-slate-800/60">
+          <p className="text-[11px] text-slate-500">Pemasukan</p>
+          <p className="truncate text-sm font-bold tabular-nums text-income">{hideAmounts ? "•••" : formatRp(flow.income)}</p>
+        </div>
+        <div className="rounded-xl bg-slate-50 px-2 py-2.5 dark:bg-slate-800/60">
+          <p className="text-[11px] text-slate-500">Pengeluaran</p>
+          <p className="truncate text-sm font-bold tabular-nums text-expense">{hideAmounts ? "•••" : formatRp(flow.expense)}</p>
+        </div>
+        <div className="rounded-xl bg-slate-50 px-2 py-2.5 dark:bg-slate-800/60">
+          <p className="text-[11px] text-slate-500">Selisih</p>
+          <p className={clsx("truncate text-sm font-bold tabular-nums", flow.net >= 0 ? "text-income" : "text-expense")}>
+            {hideAmounts ? "•••" : formatRp(flow.net)}
+          </p>
+        </div>
+      </div>
+
+      {loading && !txs ? <LoadingBlock /> : (
+        <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+          <div className="min-w-0">
+            <p className="mb-2 text-xs font-semibold text-slate-500">
+              {rangeTitle(range)} · {GRANULARITY_LABEL[series.granularity]}
+            </p>
+            <IncomeExpenseChart data={series.data} />
+          </div>
+          <div className="min-w-0">
+            <p className="mb-2 text-xs font-semibold text-slate-500">Pengeluaran per kategori</p>
+            {!cats.length ? (
+              <EmptyState icon="🧾" title="Belum ada pengeluaran di rentang ini" />
+            ) : (
+              <>
+                <CategoryDonut data={cats} height={170} />
+                <div className="mt-2 space-y-1.5">
+                  {cats.slice(0, 5).map((c) => (
+                    <div key={c.name} className="flex items-center gap-2 text-xs">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
+                      <span className="flex-1 truncate">{c.icon} {c.name}</span>
+                      <span className="font-semibold tabular-nums">{hideAmounts ? "•••" : formatRp(c.value)}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

@@ -11,6 +11,8 @@ import {
   ColorPicker, EmptyState, ErrorBox, Field, IconBadge, LoadingBlock, Modal, Money, MoneyInput, PageHeader, confirmDelete,
 } from "@/components/ui";
 import { CategoryDonut } from "@/components/Charts";
+import { DateRangePicker } from "@/components/DateRangePicker";
+import { makeRange, type DateRange } from "@/lib/periods";
 import { TransactionList } from "@/components/TransactionList";
 
 export default function AsetPage() {
@@ -135,7 +137,17 @@ function AccountRow({ a, onClick }: { a: Account; onClick: () => void }) {
 }
 
 function AccountDetail({ account, onClose, onEdit }: { account: Account; onClose: () => void; onEdit: () => void }) {
-  const { data: txs, loading } = useData(() => getTransactions({ accountId: account.id, limit: 50 }), [account.id]);
+  // v2.1: riwayat akun bisa difilter dengan rentang tanggal
+  const [range, setRange] = useState<DateRange>(() => makeRange("3m"));
+  const { data: txs, loading } = useData(
+    () => getTransactions({ accountId: account.id, start: range.start, end: range.end }),
+    [account.id, range.start, range.end]
+  );
+  const list = txs ?? [];
+  // Uang masuk = pemasukan + transfer masuk; keluar = pengeluaran + transfer keluar
+  const moneyIn = list.reduce((s, t) => s + (t.type === "income" || (t.type === "transfer" && t.to_account_id === account.id) ? t.amount : 0), 0);
+  const moneyOut = list.reduce((s, t) => s + (t.type === "expense" || (t.type === "transfer" && t.account_id === account.id) ? t.amount : 0), 0);
+
   return (
     <Modal open onClose={onClose} title={account.name} wide footer={<button className="btn-outline flex-1" onClick={onEdit}><Pencil size={16} /> Ubah akun</button>}>
       <div className="mb-4 rounded-2xl p-4 text-white" style={{ background: account.color }}>
@@ -143,8 +155,19 @@ function AccountDetail({ account, onClose, onEdit }: { account: Account; onClose
         <p className="mt-1 text-2xl font-extrabold">{formatRp(account.balance)}</p>
         <p className="mt-1 text-xs opacity-80">Saldo awal {formatRp(account.initial_balance)}</p>
       </div>
-      <p className="mb-2 text-sm font-semibold">50 transaksi terakhir</p>
-      {loading && !txs ? <LoadingBlock /> : !txs?.length ? <EmptyState icon="🧾" title="Belum ada transaksi" /> : <TransactionList items={txs} contextAccountId={account.id} />}
+      <DateRangePicker value={range} onChange={setRange} className="mb-3" />
+      <div className="mb-3 grid grid-cols-2 gap-2 text-center">
+        <div className="rounded-xl bg-slate-50 px-2 py-2 dark:bg-slate-800/60">
+          <p className="text-[11px] text-slate-500">Uang masuk</p>
+          <p className="text-sm font-bold tabular-nums text-income">{formatRp(moneyIn)}</p>
+        </div>
+        <div className="rounded-xl bg-slate-50 px-2 py-2 dark:bg-slate-800/60">
+          <p className="text-[11px] text-slate-500">Uang keluar</p>
+          <p className="text-sm font-bold tabular-nums text-expense">{formatRp(moneyOut)}</p>
+        </div>
+      </div>
+      <p className="mb-2 text-sm font-semibold">{list.length} transaksi</p>
+      {loading && !txs ? <LoadingBlock /> : !list.length ? <EmptyState icon="🧾" title="Tidak ada transaksi di rentang ini" /> : <TransactionList items={list} contextAccountId={account.id} />}
     </Modal>
   );
 }

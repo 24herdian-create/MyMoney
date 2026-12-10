@@ -85,3 +85,62 @@ export function wealth(accounts: Account[], debts: Debt[]) {
   }
   return { totalAssets, payable, receivable, netWorth: totalAssets + receivable - payable };
 }
+
+/**
+ * Seri pemasukan/pengeluaran untuk rentang bebas (v2.1).
+ * Otomatis memilih satuan: harian (≤ 62 hari), bulanan (≤ 24 bulan), atau tahunan.
+ */
+export type Granularity = "day" | "month" | "year";
+
+export function rangeSeries(txs: Transaction[], start: string, end: string) {
+  const s = fromDateStr(start), e = fromDateStr(end);
+  const days = Math.round((e.getTime() - s.getTime()) / 86400000) + 1;
+  const granularity: Granularity = days <= 62 ? "day" : days <= 731 ? "month" : "year";
+  const multiYear = s.getFullYear() !== e.getFullYear();
+  const multiMonth = multiYear || s.getMonth() !== e.getMonth();
+  const data: { key: string; label: string; income: number; expense: number }[] = [];
+
+  if (granularity === "day") {
+    const d = new Date(s);
+    while (d <= e) {
+      data.push({
+        key: toDateStr(d),
+        label: multiMonth ? `${d.getDate()} ${shortMonth(d.getMonth())}` : String(d.getDate()),
+        income: 0, expense: 0,
+      });
+      d.setDate(d.getDate() + 1);
+    }
+  } else if (granularity === "month") {
+    const d = new Date(s.getFullYear(), s.getMonth(), 1);
+    while (d <= e) {
+      data.push({
+        key: toDateStr(d).slice(0, 7),
+        label: multiYear ? `${shortMonth(d.getMonth())} ${String(d.getFullYear()).slice(2)}` : shortMonth(d.getMonth()),
+        income: 0, expense: 0,
+      });
+      d.setMonth(d.getMonth() + 1);
+    }
+  } else {
+    for (let y = s.getFullYear(); y <= e.getFullYear(); y++) {
+      data.push({ key: String(y), label: String(y), income: 0, expense: 0 });
+    }
+  }
+
+  const keyOf = (date: string) =>
+    granularity === "day" ? date : granularity === "month" ? date.slice(0, 7) : date.slice(0, 4);
+  const idx = new Map(data.map((o, i) => [o.key, i]));
+  for (const t of txs) {
+    if (!isFlow(t) || t.date < start || t.date > end) continue;
+    const i = idx.get(keyOf(t.date));
+    if (i === undefined) continue;
+    if (t.type === "income") data[i].income += t.amount;
+    else data[i].expense += t.amount;
+  }
+  return { granularity, data };
+}
+
+export const GRANULARITY_LABEL: Record<Granularity, string> = {
+  day: "per hari",
+  month: "per bulan",
+  year: "per tahun",
+};

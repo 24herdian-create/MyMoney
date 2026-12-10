@@ -1,21 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertTriangle, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { deleteBudget, getCategories, saveBudget } from "@/lib/api";
 import { loadBudgetProgress, type BudgetProgress } from "@/lib/budget";
 import { notifyChange, useData } from "@/lib/hooks";
-import { PERIOD_LABEL, getRange } from "@/lib/periods";
+import { PERIOD_LABEL, getRange, loadSavedRange, makeRange, saveRange, type DateRange } from "@/lib/periods";
 import { clsx, formatRp, today } from "@/lib/format";
 import type { Budget, BudgetPeriod } from "@/lib/types";
 import {
   EmptyState, ErrorBox, Field, IconBadge, LoadingBlock, Modal, MoneyInput, PageHeader, Progress, Segmented, confirmDelete,
 } from "@/components/ui";
+import { DateRangePicker } from "@/components/DateRangePicker";
 
 export default function AnggaranPage() {
   const [offset, setOffset] = useState(0);
   const [editing, setEditing] = useState<Partial<Budget> | null>(null);
-  const { data, loading, error } = useData(() => loadBudgetProgress(offset), [offset]);
+  // v2.1: "period" = ikuti periode tiap anggaran, "custom" = hitung pada rentang tanggal pilihan
+  const [view, setView] = useState<"period" | "custom">("period");
+  const [custom, setCustom] = useState<DateRange>(() => makeRange("this_month"));
+  useEffect(() => setCustom(loadSavedRange("anggaran", makeRange("this_month"))), []);
+  const changeCustom = (r: DateRange) => { setCustom(r); saveRange("anggaran", r); };
+
+  const override = view === "custom" ? { start: custom.start, end: custom.end } : undefined;
+  const { data, loading, error } = useData(
+    () => loadBudgetProgress(offset, override),
+    [offset, view, custom.start, custom.end]
+  );
 
   const list = data ?? [];
   const totalBudget = list.reduce((s, b) => s + b.budget.amount, 0);
@@ -32,16 +43,29 @@ export default function AnggaranPage() {
       />
 
       <div className="card mb-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="card-title">Periode berjalan</p>
-            <div className="mt-1 flex items-center gap-1">
-              <button className="btn-ghost px-2 py-1" onClick={() => setOffset((o) => o - 1)} aria-label="Sebelumnya"><ChevronLeft size={18} /></button>
-              <button className="text-base font-bold" onClick={() => setOffset(0)}>{offset === 0 ? "Saat ini" : `${offset > 0 ? "+" : ""}${offset} periode`} · {month.label}</button>
-              <button className="btn-ghost px-2 py-1" onClick={() => setOffset((o) => o + 1)} aria-label="Berikutnya"><ChevronRight size={18} /></button>
+        <Segmented
+          className="mb-4"
+          value={view}
+          onChange={setView}
+          options={[{ value: "period", label: "Periode anggaran" }, { value: "custom", label: "Rentang tanggal" }]}
+        />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          {view === "period" ? (
+            <div>
+              <p className="card-title">Periode berjalan</p>
+              <div className="mt-1 flex items-center gap-1">
+                <button className="btn-ghost px-2 py-1" onClick={() => setOffset((o) => o - 1)} aria-label="Sebelumnya"><ChevronLeft size={18} /></button>
+                <button className="text-base font-bold" onClick={() => setOffset(0)}>{offset === 0 ? "Saat ini" : `${offset > 0 ? "+" : ""}${offset} periode`} · {month.label}</button>
+                <button className="btn-ghost px-2 py-1" onClick={() => setOffset((o) => o + 1)} aria-label="Berikutnya"><ChevronRight size={18} /></button>
+              </div>
+              <p className="text-xs text-slate-400">Geser periode berlaku untuk anggaran mingguan, bulanan & tahunan.</p>
             </div>
-            <p className="text-xs text-slate-400">Geser periode berlaku untuk anggaran mingguan, bulanan & tahunan.</p>
-          </div>
+          ) : (
+            <div className="min-w-0 flex-1">
+              <DateRangePicker value={custom} onChange={changeCustom} />
+              <p className="mt-2 text-xs text-slate-400">Pengeluaran setiap kategori dihitung pada rentang ini dan dibandingkan dengan batas anggarannya.</p>
+            </div>
+          )}
           <div className="text-right">
             <p className="text-xs text-slate-500">Terpakai</p>
             <p className="text-xl font-extrabold tabular-nums">{formatRp(totalSpent)}</p>
