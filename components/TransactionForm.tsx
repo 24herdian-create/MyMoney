@@ -141,7 +141,7 @@ function TransactionForm({ initial, defaults, onClose }: { initial: Transaction 
         </Field>
 
         {type === "transfer" ? (
-          <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
             <Field label="Dari">
               <AccountSelect value={accountId} onChange={setAccountId} accounts={accounts} />
             </Field>

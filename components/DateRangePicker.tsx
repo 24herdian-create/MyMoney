@@ -53,7 +53,7 @@ export function DateRangePicker({
       </label>
 
       <div className="grid w-full grid-cols-2 gap-2 sm:w-auto">
-        <label>
+        <label className="min-w-0">
           <span className={clsx("label", compact && "sr-only")}>Dari tanggal</span>
           <input
             type="date"
@@ -63,7 +63,7 @@ export function DateRangePicker({
             onChange={(e) => setDate("start", e.target.value)}
           />
         </label>
-        <label>
+        <label className="min-w-0">
           <span className={clsx("label", compact && "sr-only")}>Sampai tanggal</span>
           <input
             type="date"

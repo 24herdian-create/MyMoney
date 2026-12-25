@@ -108,7 +108,8 @@ export function Segmented<T extends string>({
           type="button"
           onClick={() => onChange(o.value)}
           className={clsx(
-            "flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm",
+            "flex-1 whitespace-nowrap rounded-lg py-2 text-xs font-semibold transition sm:px-3 sm:py-1.5 sm:text-sm",
+            options.length > 4 ? "px-1 tracking-tight min-[400px]:px-2 sm:tracking-normal" : "px-2",
             value === o.value
               ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
               : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
@@ -171,12 +172,12 @@ export function EmptyState({ icon, title, desc, action }: { icon: string; title:
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
+    <div className="mb-5 flex items-start justify-between gap-3 sm:items-end">
+      <div className="min-w-0">
         <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
         {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

@@ -162,7 +162,7 @@ function Shell({ user, children }: { user: ShellUser; children: ReactNode }) {
           <button
             onClick={() => setMoreOpen(true)}
             className={clsx(
-              "flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold",
+              "flex flex-col items-center gap-0.5 py-1 text-[11px] font-semibold",
               NAV.some((n) => !BOTTOM.includes(n.href) && active(n.href)) ? "text-brand-600" : "text-slate-500"
             )}
           >
@@ -199,7 +199,7 @@ function BottomItem({ href, active }: { href: string; active: boolean }) {
   const item = NAV.find((n) => n.href === href)!;
   const Icon = item.icon;
   return (
-    <Link href={href} className={clsx("flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold", active ? "text-brand-600" : "text-slate-500")}>
+    <Link href={href} className={clsx("flex flex-col items-center gap-0.5 py-1 text-[11px] font-semibold", active ? "text-brand-600" : "text-slate-500")}>
       <Icon size={21} /> {item.label}
     </Link>
   );
