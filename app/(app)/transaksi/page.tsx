@@ -68,6 +68,7 @@ export default function TransaksiPage() {
       <div className="card mb-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Segmented
+            className="w-full sm:w-auto"
             value={mode}
             onChange={(v) => { setMode(v); setOffset(0); }}
             options={[
@@ -79,7 +80,7 @@ export default function TransaksiPage() {
             ]}
           />
           {mode !== "custom" && (
-          <div className="flex items-center gap-1">
+          <div className="flex w-full items-center justify-between gap-1 sm:w-auto">
             <button className="btn-ghost px-2" onClick={() => setOffset((o) => o - 1)} aria-label="Sebelumnya"><ChevronLeft size={18} /></button>
             <button className="min-w-[150px] text-center text-sm font-bold" onClick={() => setOffset(0)} title="Kembali ke periode ini">
               {range.label}
@@ -92,7 +93,7 @@ export default function TransaksiPage() {
         {mode === "custom" && <DateRangePicker value={custom} onChange={changeCustom} />}
 
         {/* Ringkasan */}
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="stat-grid">
           <Stat label="Pemasukan" value={flow.income} cls="text-income" />
           <Stat label="Pengeluaran" value={flow.expense} cls="text-expense" />
           <Stat label="Selisih" value={flow.net} cls={flow.net >= 0 ? "text-income" : "text-expense"} />
@@ -140,9 +141,9 @@ export default function TransaksiPage() {
 
 function Stat({ label, value, cls }: { label: string; value: number; cls: string }) {
   return (
-    <div className="rounded-xl bg-slate-50 px-2 py-2.5 dark:bg-slate-800/60">
-      <p className="text-[11px] text-slate-500">{label}</p>
-      <p className={clsx("mt-0.5 truncate text-sm font-bold tabular-nums sm:text-base", cls)}>{formatRp(value)}</p>
+    <div className="stat">
+      <p className="stat-label">{label}</p>
+      <p className={clsx("stat-value sm:mt-0.5 sm:text-base", cls)}>{formatRp(value)}</p>
     </div>
   );
 }

@@ -26,9 +26,9 @@ export default function KategoriPage() {
       {error ? <ErrorBox message={error} /> : loading && !data ? <LoadingBlock /> : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {list.map((c) => (
-            <button key={c.id} onClick={() => setEditing(c)} className="card flex items-center gap-3 text-left transition hover:border-brand-500">
+            <button key={c.id} onClick={() => setEditing(c)} className="card flex items-center gap-2 p-3 text-left sm:gap-3 sm:p-5 transition hover:border-brand-500">
               <IconBadge icon={c.icon} color={c.color} />
-              <span className="truncate text-sm font-semibold">{c.name}</span>
+              <span className="line-clamp-2 min-w-0 break-words text-sm font-semibold leading-tight">{c.name}</span>
             </button>
           ))}
         </div>

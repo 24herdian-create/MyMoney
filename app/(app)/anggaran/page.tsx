@@ -61,12 +61,12 @@ export default function AnggaranPage() {
               <p className="text-xs text-slate-400">Geser periode berlaku untuk anggaran mingguan, bulanan & tahunan.</p>
             </div>
           ) : (
-            <div className="min-w-0 flex-1">
+            <div className="w-full min-w-0 sm:w-auto sm:flex-1">
               <DateRangePicker value={custom} onChange={changeCustom} />
               <p className="mt-2 text-xs text-slate-400">Pengeluaran setiap kategori dihitung pada rentang ini dan dibandingkan dengan batas anggarannya.</p>
             </div>
           )}
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="text-xs text-slate-500">Terpakai</p>
             <p className="text-xl font-extrabold tabular-nums">{formatRp(totalSpent)}</p>
             <p className="text-xs text-slate-500">dari {formatRp(totalBudget)}</p>
@@ -85,7 +85,7 @@ export default function AnggaranPage() {
           <EmptyState icon="🎯" title="Belum ada anggaran" desc="Tentukan batas pengeluaran, mis. Makan Rp2.000.000/bulan." action={<button className="btn-primary" onClick={() => setEditing({ period: "monthly" })}>Buat anggaran</button>} />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((b) => <BudgetCard key={b.budget.id} p={b} onClick={() => setEditing(b.budget)} />)}
         </div>
       )}
@@ -109,7 +109,7 @@ function BudgetCard({ p, onClick }: { p: BudgetProgress; onClick: () => void }) 
           <p className="truncate font-bold">{c?.name ?? "Kategori dihapus"}</p>
           <p className="text-xs text-slate-500">{PERIOD_LABEL[p.budget.period]} · {p.range.label}</p>
         </div>
-        <span className={clsx("chip", statusCls)}>{status}</span>
+        <span className={clsx("chip shrink-0", statusCls)}>{status}</span>
       </div>
       <div className="mt-4 flex items-end justify-between">
         <div>
@@ -121,7 +121,7 @@ function BudgetCard({ p, onClick }: { p: BudgetProgress; onClick: () => void }) 
         </p>
       </div>
       <div className="mt-3"><Progress value={p.pct} /></div>
-      <div className="mt-3 flex justify-between text-xs text-slate-500">
+      <div className="mt-3 flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-xs text-slate-500">
         <span>{p.remaining >= 0 ? `Sisa ${formatRp(p.remaining)}` : `Lebih ${formatRp(-p.remaining)}`}</span>
         {p.daysLeft > 0 && p.remaining > 0 && <span>≈ {formatRp(p.perDay)}/hari · {p.daysLeft} hari lagi</span>}
       </div>

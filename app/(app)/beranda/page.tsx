@@ -63,7 +63,7 @@ export default function BerandaPage() {
         <div className="relative flex items-start justify-between">
           <div>
             <p className="text-sm text-emerald-50/90">Total Aset</p>
-            <p className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{M(w.totalAssets)}</p>
+            <p className="mt-1 text-2xl font-extrabold tracking-tight min-[400px]:text-3xl sm:text-4xl">{M(w.totalAssets)}</p>
             <p className="mt-1 text-xs text-emerald-50/80">
               Kekayaan bersih {hideAmounts ? "Rp•••••" : formatRp(w.netWorth)} · {accounts.filter((a) => a.include_in_total).length} sumber dana
             </p>
@@ -72,14 +72,14 @@ export default function BerandaPage() {
             {hideAmounts ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
-        <div className="relative mt-5 grid grid-cols-2 gap-3">
+        <div className="relative mt-5 grid grid-cols-2 gap-2 sm:gap-3">
           <div className="rounded-2xl bg-white/15 p-3 backdrop-blur">
             <p className="flex items-center gap-1 text-xs text-emerald-50/90"><TrendingUp size={14} /> Pemasukan {monthLabel(new Date(), false)}</p>
-            <p className="mt-1 font-bold">{M(flow.income)}</p>
+            <p className="mt-1 text-sm font-bold sm:text-base">{M(flow.income)}</p>
           </div>
           <div className="rounded-2xl bg-white/15 p-3 backdrop-blur">
             <p className="flex items-center gap-1 text-xs text-emerald-50/90"><TrendingDown size={14} /> Pengeluaran {monthLabel(new Date(), false)}</p>
-            <p className="mt-1 font-bold">{M(flow.expense)}</p>
+            <p className="mt-1 text-sm font-bold sm:text-base">{M(flow.expense)}</p>
           </div>
         </div>
       </div>
@@ -95,7 +95,7 @@ export default function BerandaPage() {
             {accounts.map((a) => {
               const t = ACCOUNT_TYPES.find((x) => x.value === a.type);
               return (
-                <Link key={a.id} href={`/aset?akun=${a.id}`} className="min-w-[170px] flex-1 rounded-2xl border border-slate-200 p-3.5 transition hover:border-brand-500 dark:border-slate-800">
+                <Link key={a.id} href={`/aset?akun=${a.id}`} className="min-w-[160px] flex-1 shrink-0 rounded-2xl border border-slate-200 p-3.5 transition hover:border-brand-500 dark:border-slate-800">
                   <div className="flex items-center gap-2">
                     <IconBadge icon={t?.icon ?? "💳"} color={a.color} size={32} />
                     <div className="min-w-0">
@@ -179,11 +179,11 @@ export default function BerandaPage() {
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-rose-50 p-3 dark:bg-rose-500/10">
             <p className="text-xs text-rose-700 dark:text-rose-300">Sisa hutang</p>
-            <p className="mt-1 font-bold text-rose-700 dark:text-rose-300">{M(w.payable)}</p>
+            <p className="mt-1 text-sm font-bold sm:text-base text-rose-700 dark:text-rose-300">{M(w.payable)}</p>
           </div>
           <div className="rounded-2xl bg-emerald-50 p-3 dark:bg-emerald-500/10">
             <p className="text-xs text-emerald-700 dark:text-emerald-300">Sisa piutang</p>
-            <p className="mt-1 font-bold text-emerald-700 dark:text-emerald-300">{M(w.receivable)}</p>
+            <p className="mt-1 text-sm font-bold sm:text-base text-emerald-700 dark:text-emerald-300">{M(w.receivable)}</p>
           </div>
         </div>
         {(() => {
@@ -217,7 +217,7 @@ export default function BerandaPage() {
           <div className="-mx-2 divide-y divide-slate-100 dark:divide-slate-800/70">
             {recent.map((t) => (
               <div key={t.id} className="flex items-center">
-                <div className="flex-1"><TxRow t={t} /></div>
+                <div className="min-w-0 flex-1"><TxRow t={t} /></div>
                 <span className="hidden w-24 shrink-0 pr-2 text-right text-xs text-slate-400 sm:block">{formatDate(t.date)}</span>
               </div>
             ))}
@@ -241,9 +241,9 @@ export default function BerandaPage() {
         </button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
         {visible.map((k) => (
-          <div key={k} className={clsx(FULL.includes(k) && "lg:col-span-2")}>{sections[k]}</div>
+          <div key={k} className={clsx("min-w-0", FULL.includes(k) && "lg:col-span-2")}>{sections[k]}</div>
         ))}
       </div>
       {visible.length === 0 && (
@@ -361,25 +361,25 @@ function FlowChart({ hideAmounts }: { hideAmounts: boolean }) {
     <div className="space-y-5">
       <DateRangePicker value={range} onChange={change} />
 
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-xl bg-slate-50 px-2 py-2.5 dark:bg-slate-800/60">
-          <p className="text-[11px] text-slate-500">Pemasukan</p>
-          <p className="truncate text-sm font-bold tabular-nums text-income">{hideAmounts ? "•••" : formatRp(flow.income)}</p>
+      <div className="stat-grid">
+        <div className="stat">
+          <p className="stat-label">Pemasukan</p>
+          <p className="stat-value text-income">{hideAmounts ? "•••" : formatRp(flow.income)}</p>
         </div>
-        <div className="rounded-xl bg-slate-50 px-2 py-2.5 dark:bg-slate-800/60">
-          <p className="text-[11px] text-slate-500">Pengeluaran</p>
-          <p className="truncate text-sm font-bold tabular-nums text-expense">{hideAmounts ? "•••" : formatRp(flow.expense)}</p>
+        <div className="stat">
+          <p className="stat-label">Pengeluaran</p>
+          <p className="stat-value text-expense">{hideAmounts ? "•••" : formatRp(flow.expense)}</p>
         </div>
-        <div className="rounded-xl bg-slate-50 px-2 py-2.5 dark:bg-slate-800/60">
-          <p className="text-[11px] text-slate-500">Selisih</p>
-          <p className={clsx("truncate text-sm font-bold tabular-nums", flow.net >= 0 ? "text-income" : "text-expense")}>
+        <div className="stat">
+          <p className="stat-label">Selisih</p>
+          <p className={clsx("stat-value", flow.net >= 0 ? "text-income" : "text-expense")}>
             {hideAmounts ? "•••" : formatRp(flow.net)}
           </p>
         </div>
       </div>
 
       {loading && !txs ? <LoadingBlock /> : (
-        <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="min-w-0">
             <p className="mb-2 text-xs font-semibold text-slate-500">
               {rangeTitle(range)} · {GRANULARITY_LABEL[series.granularity]}

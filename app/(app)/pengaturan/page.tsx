@@ -55,7 +55,7 @@ export default function PengaturanPage() {
   return (
     <>
       <PageHeader title="Pengaturan" subtitle="Profil, tampilan & data" />
-      <div className="grid max-w-3xl gap-4">
+      <div className="grid max-w-3xl grid-cols-1 gap-4">
         {msg && <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{msg}</div>}
         {err && <ErrorBox message={err} />}
 

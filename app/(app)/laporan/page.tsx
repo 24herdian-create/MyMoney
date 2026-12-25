@@ -52,7 +52,7 @@ export default function LaporanPage() {
             options={[{ value: "month", label: "Bulanan" }, { value: "year", label: "Tahunan" }, { value: "custom", label: "Kustom" }]}
           />
           {mode !== "custom" ? (
-            <div className="flex items-center gap-1">
+            <div className="flex w-full items-center justify-between gap-1 sm:w-auto">
               <button className="btn-ghost px-2" onClick={() => setOffset((o) => o - 1)} aria-label="Sebelumnya"><ChevronLeft size={18} /></button>
               <span className="min-w-[130px] text-center text-sm font-bold">{range.label}</span>
               <button className="btn-ghost px-2" onClick={() => setOffset((o) => o + 1)} aria-label="Berikutnya"><ChevronRight size={18} /></button>
@@ -98,7 +98,7 @@ export default function LaporanPage() {
             )}
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <CategoryCard title="Pengeluaran per kategori" items={expCats} total={flow.expense} />
             <CategoryCard title="Pemasukan per kategori" items={incCats} total={flow.income} />
           </div>
@@ -114,7 +114,7 @@ function Kpi({ label, value, change, cls, goodUp }: { label: string; value: numb
   return (
     <div className="card">
       <p className="card-title">{label}</p>
-      <p className={clsx("mt-1 truncate text-xl font-extrabold tabular-nums", cls)}>{formatRp(value)}</p>
+      <p className={clsx("mt-1 text-sm font-extrabold tracking-tight tabular-nums min-[360px]:text-base [overflow-wrap:anywhere] sm:text-xl", cls)}>{formatRp(value)}</p>
       {change !== undefined && change !== null && (
         <p className={clsx("mt-0.5 flex items-center gap-1 text-xs font-semibold", good ? "text-income" : "text-expense")}>
           {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {Math.abs(Math.round(change))}% vs periode sebelumnya
@@ -129,14 +129,14 @@ function CategoryCard({ title, items, total }: { title: string; items: ReturnTyp
     <div className="card">
       <h2 className="mb-3 font-bold">{title}</h2>
       {!items.length ? <EmptyState icon="📊" title="Belum ada data" /> : (
-        <div className="grid items-center gap-4 sm:grid-cols-[180px_1fr]">
+        <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
           <CategoryDonut data={items} height={180} />
           <div className="space-y-2.5">
             {items.map((c) => (
               <div key={c.name}>
-                <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center justify-between gap-3 text-sm">
                   <span className="truncate">{c.icon} {c.name} <span className="text-xs text-slate-400">· {c.count}x</span></span>
-                  <span className="font-semibold tabular-nums">{formatRp(c.value)}</span>
+                  <span className="shrink-0 font-semibold tabular-nums">{formatRp(c.value)}</span>
                 </div>
                 <div className="mt-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800">
                   <div className="h-full rounded-full" style={{ width: `${(c.value / total) * 100}%`, background: c.color }} />

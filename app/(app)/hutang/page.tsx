@@ -50,11 +50,11 @@ export default function HutangPage() {
       <div className="mb-4 grid grid-cols-2 gap-3">
         <button onClick={() => setKind("payable")} className={clsx("card text-left transition", kind === "payable" && "ring-2 ring-rose-400")}>
           <p className="text-xs font-semibold text-slate-500">Hutang saya (harus dibayar)</p>
-          <p className="mt-1 text-xl font-extrabold text-expense tabular-nums sm:text-2xl">{formatRp(totalPayable)}</p>
+          <p className="mt-1 text-sm font-extrabold tracking-tight min-[360px]:text-base text-expense tabular-nums sm:text-2xl">{formatRp(totalPayable)}</p>
         </button>
         <button onClick={() => setKind("receivable")} className={clsx("card text-left transition", kind === "receivable" && "ring-2 ring-emerald-400")}>
           <p className="text-xs font-semibold text-slate-500">Piutang (akan diterima)</p>
-          <p className="mt-1 text-xl font-extrabold text-income tabular-nums sm:text-2xl">{formatRp(totalReceivable)}</p>
+          <p className="mt-1 text-sm font-extrabold tracking-tight min-[360px]:text-base text-income tabular-nums sm:text-2xl">{formatRp(totalReceivable)}</p>
         </button>
       </div>
 
@@ -72,13 +72,13 @@ export default function HutangPage() {
             <option value="due_date">Tanggal jatuh tempo</option>
           </select>
         </label>
-        {dateField !== "none" && <DateRangePicker value={range} onChange={setRange} className="flex-1" />}
+        {dateField !== "none" && <DateRangePicker value={range} onChange={setRange} className="w-full sm:w-auto sm:flex-1" />}
       </div>
 
       {error ? <ErrorBox message={error} /> : loading && !data ? <LoadingBlock /> : list.length === 0 ? (
         <div className="card"><EmptyState icon={kind === "payable" ? "🤲" : "🤝"} title={kind === "payable" ? "Tidak ada hutang" : "Tidak ada piutang"} desc="Catat pinjaman agar tidak lupa membayar / menagih." /></div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((d) => {
             const paid = debtPaid(d);
             const rest = left(d);
@@ -103,7 +103,7 @@ export default function HutangPage() {
                 <p className="mt-3 text-xs text-slate-500">Sisa</p>
                 <p className={clsx("text-xl font-extrabold tabular-nums", d.kind === "payable" ? "text-expense" : "text-income")}>{formatRp(rest)}</p>
                 <div className="mt-3"><Progress value={pct} color="#059669" /></div>
-                <div className="mt-2 flex justify-between text-xs text-slate-500">
+                <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-xs text-slate-500">
                   <span>{formatRp(paid)} / {formatRp(d.amount)}</span>
                   {d.due_date && <span className="flex items-center gap-1"><CalendarClock size={12} /> {formatDate(d.due_date)}</span>}
                 </div>
@@ -231,10 +231,10 @@ function DebtDetail({ debt, onClose }: { debt: Debt; onClose: () => void }) {
     <Modal open onClose={onClose} title={`${debt.kind === "payable" ? "Hutang ke" : "Piutang dari"} ${debt.person}`}
       footer={<button className="btn-danger w-full" onClick={remove}><Trash2 size={16} /> Hapus catatan</button>}>
       <div className="space-y-5">
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60"><p className="text-[11px] text-slate-500">Total</p><p className="text-sm font-bold">{formatRp(debt.amount)}</p></div>
-          <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60"><p className="text-[11px] text-slate-500">{debt.kind === "payable" ? "Dibayar" : "Diterima"}</p><p className="text-sm font-bold text-income">{formatRp(paid)}</p></div>
-          <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60"><p className="text-[11px] text-slate-500">Sisa</p><p className="text-sm font-bold text-expense">{formatRp(rest)}</p></div>
+        <div className="stat-grid">
+          <div className="stat"><p className="stat-label">Total</p><p className="stat-value">{formatRp(debt.amount)}</p></div>
+          <div className="stat"><p className="stat-label">{debt.kind === "payable" ? "Dibayar" : "Diterima"}</p><p className="stat-value text-income">{formatRp(paid)}</p></div>
+          <div className="stat"><p className="stat-label">Sisa</p><p className="stat-value text-expense">{formatRp(rest)}</p></div>
         </div>
         <Progress value={(paid / debt.amount) * 100} color="#059669" />
 

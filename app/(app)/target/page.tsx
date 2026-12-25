@@ -31,7 +31,7 @@ export default function TargetPage() {
       {error ? <ErrorBox message={error} /> : loading && !data ? <LoadingBlock /> : !data?.goals.length ? (
         <div className="card"><EmptyState icon="🐷" title="Belum ada target" desc="Contoh: Dana darurat Rp30.000.000 sebelum Desember." action={<button className="btn-primary" onClick={() => setEditing({ icon: "🎯" })}>Buat target</button>} /></div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {data.goals.map((g) => {
             const saved = savedOf(g, data.accounts);
             const pct = (saved / g.target_amount) * 100;

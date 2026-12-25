@@ -59,14 +59,14 @@ export default function AsetPage() {
         action={<button className="btn-primary" onClick={() => setEditing({ type: "bank", color: "#3b82f6", include_in_total: true, initial_balance: 0 })}><Plus size={16} /> Tambah Akun</button>}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="card">
           <p className="card-title">Total Aset</p>
-          <p className="mt-1 text-3xl font-extrabold tracking-tight"><Money value={w.totalAssets} /></p>
-          <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-            <div className="rounded-xl bg-emerald-50 p-2.5 dark:bg-emerald-500/10"><p className="text-slate-500">Piutang</p><p className="font-bold text-income">{formatRp(w.receivable)}</p></div>
-            <div className="rounded-xl bg-rose-50 p-2.5 dark:bg-rose-500/10"><p className="text-slate-500">Hutang</p><p className="font-bold text-expense">{formatRp(w.payable)}</p></div>
-            <div className="rounded-xl bg-slate-100 p-2.5 dark:bg-slate-800"><p className="text-slate-500">Bersih</p><p className="font-bold">{formatRp(w.netWorth)}</p></div>
+          <p className="mt-1 text-2xl font-extrabold tracking-tight min-[400px]:text-3xl"><Money value={w.totalAssets} /></p>
+          <div className="mt-3 grid grid-cols-1 gap-1.5 text-xs">
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-3 py-2 dark:bg-emerald-500/10"><p className="text-slate-500">Piutang</p><p className="text-sm font-bold tabular-nums text-income">{formatRp(w.receivable)}</p></div>
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-rose-50 px-3 py-2 dark:bg-rose-500/10"><p className="text-slate-500">Hutang</p><p className="text-sm font-bold tabular-nums text-expense">{formatRp(w.payable)}</p></div>
+            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-800"><p className="text-slate-500">Bersih</p><p className="text-sm font-bold tabular-nums">{formatRp(w.netWorth)}</p></div>
           </div>
           {donut.length > 0 && (
             <>
@@ -75,9 +75,9 @@ export default function AsetPage() {
                 {donut.map((d) => (
                   <div key={d.name} className="flex items-center gap-2 text-sm">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.color }} />
-                    <span className="flex-1">{d.name}</span>
+                    <span className="min-w-0 flex-1 truncate">{d.name}</span>
                     <span className="text-xs text-slate-500">{Math.round((d.value / donut.reduce((s, x) => s + x.value, 0)) * 100)}%</span>
-                    <span className="w-32 text-right font-semibold tabular-nums">{formatRp(d.value)}</span>
+                    <span className="shrink-0 text-right sm:w-32 font-semibold tabular-nums">{formatRp(d.value)}</span>
                   </div>
                 ))}
               </div>
@@ -94,7 +94,7 @@ export default function AsetPage() {
                 <span className="text-sm font-bold tabular-nums">{formatRp(g.total)}</span>
               </div>
               <div className="-mx-2 divide-y divide-slate-100 dark:divide-slate-800/70">
-                {g.items.map((a) => <AccountRow key={a.id} a={a} onClick={() => setDetail(a.id)} />)}
+                {g.items.map((a) => <AccountRow key={a.id} a={a} onClick={() => setDetail(a.id)} onEdit={() => setEditing(a)} />)}
               </div>
             </div>
           ))}
@@ -106,7 +106,7 @@ export default function AsetPage() {
               </button>
               {showArchived && (
                 <div className="-mx-2 mt-2 divide-y divide-slate-100 opacity-70 dark:divide-slate-800/70">
-                  {archived.map((a) => <AccountRow key={a.id} a={a} onClick={() => setDetail(a.id)} />)}
+                  {archived.map((a) => <AccountRow key={a.id} a={a} onClick={() => setDetail(a.id)} onEdit={() => setEditing(a)} />)}
                 </div>
               )}
             </div>
@@ -122,17 +122,29 @@ export default function AsetPage() {
   );
 }
 
-function AccountRow({ a, onClick }: { a: Account; onClick: () => void }) {
+function AccountRow({ a, onClick, onEdit }: { a: Account; onClick: () => void; onEdit: () => void }) {
   const t = ACCOUNT_TYPES.find((x) => x.value === a.type);
   return (
-    <button onClick={onClick} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60">
-      <IconBadge icon={t?.icon ?? "💳"} color={a.color} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold">{a.name}</p>
-        {!a.include_in_total && <p className="text-[11px] text-slate-400">Tidak dihitung di total</p>}
-      </div>
-      <span className={clsx("text-sm font-bold tabular-nums", a.balance < 0 && "text-expense")}>{formatRp(a.balance)}</span>
-    </button>
+    <div className="flex items-center gap-1">
+      {/* Klik baris → detail & riwayat transaksi akun */}
+      <button onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60">
+        <IconBadge icon={t?.icon ?? "💳"} color={a.color} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{a.name}</p>
+          {!a.include_in_total && <p className="text-[11px] text-slate-400">Tidak dihitung di total</p>}
+        </div>
+        <span className={clsx("shrink-0 text-sm font-bold tabular-nums", a.balance < 0 && "text-expense")}>{formatRp(a.balance)}</span>
+      </button>
+      {/* v2.2: tombol ubah akun langsung terlihat di setiap baris */}
+      <button
+        onClick={onEdit}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-brand-700 dark:hover:bg-slate-800"
+        aria-label={`Ubah akun ${a.name}`}
+        title="Ubah akun"
+      >
+        <Pencil size={16} />
+      </button>
+    </div>
   );
 }
 
@@ -150,7 +162,13 @@ function AccountDetail({ account, onClose, onEdit }: { account: Account; onClose
 
   return (
     <Modal open onClose={onClose} title={account.name} wide footer={<button className="btn-outline flex-1" onClick={onEdit}><Pencil size={16} /> Ubah akun</button>}>
-      <div className="mb-4 rounded-2xl p-4 text-white" style={{ background: account.color }}>
+      <div className="relative mb-4 rounded-2xl p-4 text-white" style={{ background: account.color }}>
+        <button
+          onClick={onEdit}
+          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/30"
+        >
+          <Pencil size={14} /> Ubah
+        </button>
         <p className="text-xs opacity-90">{ACCOUNT_TYPES.find((t) => t.value === account.type)?.label}</p>
         <p className="mt-1 text-2xl font-extrabold">{formatRp(account.balance)}</p>
         <p className="mt-1 text-xs opacity-80">Saldo awal {formatRp(account.initial_balance)}</p>
